@@ -227,10 +227,14 @@ class Sheet {
       method: 'PUT',
       body: JSON.stringify({ values: [header, ...rows].map(pad) }),
     });
-    const below = encodeURIComponent(`${tab}!A${rows.length + 2}:Z`);
-    await google(this.token, `${this.base}/values/${below}:clear`, { method: 'POST', body: '{}' });
-    const right = encodeURIComponent(`${tab}!${String.fromCharCode(65 + width)}1:Z${rows.length + 1}`);
-    if (width < 26) await google(this.token, `${this.base}/values/${right}:clear`, { method: 'POST', body: '{}' });
+    // A range past the sheet's last row or column is refused (400, "exceeds grid limits"):
+    // then there is nothing left over to clear.
+    const clear = (range: string) =>
+      google(this.token, `${this.base}/values/${encodeURIComponent(range)}:clear`, { method: 'POST', body: '{}' }).catch((e: Error) => {
+        if (!/failed: 400 .*exceeds grid limits/s.test(e.message)) throw e;
+      });
+    await clear(`${tab}!A${rows.length + 2}:Z`);
+    if (width < 26) await clear(`${tab}!${String.fromCharCode(65 + width)}1:Z${rows.length + 1}`);
     console.log(`wrote ${tab} (${rows.length} rows)`);
   }
 }
