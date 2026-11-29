@@ -145,13 +145,23 @@ async function googleToken(sa: ServiceAccount, scopes: string[]): Promise<string
   return ((await res.json()) as { access_token: string }).access_token;
 }
 
-async function google<T>(token: string, url: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...init.headers },
-  });
-  if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${url.split('?')[0]} failed: ${res.status} ${await res.text()}`);
-  return res.json() as Promise<T>;
+/**
+ * A Google API call. A rate limit or a passing outage (429, 500, 502, 503, 504) is retried
+ * after a growing pause, up to four tries: one 503 from Sheets used to fail the whole run.
+ */
+async function google<T>(token: string, url: string, init: RequestInit = {}, tries = 4): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, {
+      ...init,
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...init.headers },
+    });
+    if ([429, 500, 502, 503, 504].includes(res.status) && attempt < tries) {
+      await sleep(5000 * 2 ** (attempt - 1));
+      continue;
+    }
+    if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${url.split('?')[0]} failed: ${res.status} ${await res.text()}`);
+    return res.json() as Promise<T>;
+  }
 }
 
 // ---------------------------------------------------------------- Sheet
