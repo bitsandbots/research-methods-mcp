@@ -2,7 +2,8 @@
 # status (active, deprecated, or deleted) and message of one published version,
 # for example to deprecate a version whose remote endpoint no longer exists.
 # Runs when the file changes on main, or from the Actions tab; authenticates
-# with GitHub OIDC, like the Publish workflow. Re-applying a status is harmless.
+# with GitHub OIDC, like the Publish workflow. Re-applying a status that is
+# already set passes: the registry's "No changes to apply" reply is not an error.
 name: Registry status
 on:
   push:
@@ -25,5 +26,13 @@ jobs:
           jq -r 'to_entries[] | [.key, .value.status, (.value.message // "")] | @tsv' registry-status.json |
             while IFS=$'\t' read -r version status message; do
               echo "Setting $name $version to $status"
-              ./mcp-publisher status --status "$status" --message "$message" "$name" "$version"
+              # The registry answers 400 "No changes to apply" when the version already
+              # has this status and message; that counts as applied, not as a failure.
+              if ! out=$(./mcp-publisher status --status "$status" --message "$message" "$name" "$version" 2>&1 </dev/null); then
+                echo "$out"
+                grep -q 'No changes to apply' <<<"$out" || exit 1
+                echo "Already set; nothing to change."
+              else
+                echo "$out"
+              fi
             done
