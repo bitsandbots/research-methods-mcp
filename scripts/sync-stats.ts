@@ -213,15 +213,24 @@ class Sheet {
     console.log(`created ${tab}`);
   }
 
-  /** Replaces a tab's contents with a header and rows. */
+  /**
+   * Replaces a tab's contents with a header and rows. The new values are written over the
+   * old ones first and only the rows left below them are cleared afterwards, so a failed
+   * write leaves the previous data (and the header the dashboard's fields come from) in
+   * place rather than an empty tab.
+   */
   async write(tab: string, header: string[], rows: Row[]) {
     await this.ensure(tab);
-    const range = encodeURIComponent(`${tab}!A1:Z`);
-    await google(this.token, `${this.base}/values/${range}:clear`, { method: 'POST', body: '{}' });
+    const width = Math.max(header.length, ...rows.map((r) => r.length));
+    const pad = (r: Row): Row => [...r, ...Array<Cell>(width - r.length).fill('')];
     await google(this.token, `${this.base}/values/${encodeURIComponent(`${tab}!A1`)}?valueInputOption=USER_ENTERED`, {
       method: 'PUT',
-      body: JSON.stringify({ values: [header, ...rows] }),
+      body: JSON.stringify({ values: [header, ...rows].map(pad) }),
     });
+    const below = encodeURIComponent(`${tab}!A${rows.length + 2}:Z`);
+    await google(this.token, `${this.base}/values/${below}:clear`, { method: 'POST', body: '{}' });
+    const right = encodeURIComponent(`${tab}!${String.fromCharCode(65 + width)}1:Z${rows.length + 1}`);
+    if (width < 26) await google(this.token, `${this.base}/values/${right}:clear`, { method: 'POST', body: '{}' });
     console.log(`wrote ${tab} (${rows.length} rows)`);
   }
 }
