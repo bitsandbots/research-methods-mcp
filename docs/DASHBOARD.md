@@ -247,7 +247,11 @@ shared as below. The Posit Connect copies in `moved` have no property and are sk
    then re-reads the last five days each hour. Until step 1 is done it logs "Search Console
    is not set up; skipping" and the run still succeeds.
 
-### 9. Bing Webmaster Tools (not set up yet)
+### 9. Bing Webmaster Tools (set up 2026-11-29)
+
+Done on 2026-11-29: the 19 Search Console properties were imported into Bing and the
+`BING_WEBMASTER_API_KEY` secret was added; run 59 wrote `bing_daily` and `bing_top`
+(empty until Bing reports data for the new sites, usually a day or two).
 
 Bing is the second search engine for the books (628 sessions from Bing organic search
 from late July to November 2026, against 7,324 from Google), and some AI search tools
