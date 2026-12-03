@@ -76,6 +76,9 @@ function page(title: string, body: string, path = '/', track = true): string {
 </main></body></html>`;
 }
 
+/** A URL as a shell argument: quoted once it has a query, since zsh (the macOS default) globs `?`. */
+const shellArg = (url: string) => (url.includes("?") ? `"${url}"` : url);
+
 /** One-click install links. The https redirect forms also work inside GitHub READMEs. */
 export function installLinks(endpoint: string) {
   const name = 'research-methods';
@@ -83,7 +86,7 @@ export function installLinks(endpoint: string) {
   return {
     cursor: `https://cursor.com/en/install-mcp?name=${name}&config=${encodeURIComponent(cursorConfig)}`,
     vscode: `https://insiders.vscode.dev/redirect/mcp/install?name=${name}&config=${encodeURIComponent(JSON.stringify({ type: 'http', url: endpoint }))}`,
-    claudeCode: `claude mcp add --transport http ${name} ${endpoint}`,
+    claudeCode: `claude mcp add --transport http ${name} ${shellArg(endpoint)}`,
     json: JSON.stringify({ mcpServers: { [name]: { url: endpoint } } }, null, 2),
     stdio: JSON.stringify({ mcpServers: { [name]: { command: 'npx', args: ['-y', SERVER_NAME] } } }, null, 2),
   };
@@ -119,8 +122,8 @@ export function clientSetups(endpoint: string): ClientSetup[] {
     { name: 'GitHub Copilot in Visual Studio Code', steps: 'Use the Install in VS Code button, or run MCP: Add Server from the command palette and choose HTTP.' },
     { name: 'Cursor', steps: 'Use the Add to Cursor button.' },
     { name: 'Claude Code', steps: `\`${l.claudeCode}\`` },
-    { name: 'Gemini CLI', steps: `\`gemini mcp add --transport http research-methods ${endpoint}\`` },
-    { name: 'OpenAI Codex (CLI and IDE extension)', steps: `\`codex mcp add research-methods --url ${endpoint}\`` },
+    { name: 'Gemini CLI', steps: `\`gemini mcp add --transport http research-methods ${shellArg(endpoint)}\`` },
+    { name: 'OpenAI Codex (CLI and IDE extension)', steps: `\`codex mcp add research-methods --url ${shellArg(endpoint)}\`` },
     {
       name: 'Windsurf',
       steps: 'Add to `~/.codeium/windsurf/mcp_config.json` (Windsurf uses `serverUrl`), then refresh the MCP list:',
@@ -134,7 +137,7 @@ export function clientSetups(endpoint: string): ClientSetup[] {
     {
       name: 'Amazon Bedrock AgentCore',
       steps: 'Add the endpoint as an MCP server target of an AgentCore Gateway, with no outbound authorization:',
-      config: `agentcore add gateway-target --name research-methods --type mcp-server --endpoint ${endpoint} --gateway <gateway>\nagentcore deploy`,
+      config: `agentcore add gateway-target --name research-methods --type mcp-server --endpoint ${shellArg(endpoint)} --gateway <gateway>\nagentcore deploy`,
     },
     {
       name: 'Cline, JetBrains AI Assistant, LM Studio, and most other MCP clients',
