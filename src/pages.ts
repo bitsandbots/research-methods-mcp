@@ -200,6 +200,12 @@ ${NPM_PUBLISHED ? `<dt>Local installation (requires Node.js 20 or later)</dt><dd
 <dt><code>list_sources</code></dt><dd>The works in the library: textbooks, R packages, and research articles.</dd>
 </dl>
 
+<h2>Prompts</h2>
+<dl>
+<dt><code>plan_analysis</code>, <code>write_methods_section</code>, <code>explain_method</code></dt><dd>Plan an analysis, draft a methods section, or explain a method, grounded in the library and with references.</dd>
+<dt><code>explore_alternatives</code></dt><dd>Brainstorm research questions, designs, or cases away from the conventional answer, with random cues from Recoding-Decoding (<a href="https://gking.harvard.edu/quest/">Luo, King, Puett, and Smith 2026</a>), then ground each idea in a design.</dd>
+</dl>
+
 <h2>Sources</h2>
 <div class="grid">${sources}</div>
 `);

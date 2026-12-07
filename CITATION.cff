@@ -9,6 +9,27 @@ authors:
 version: 0.1.1
 license: MIT
 repository-code: "https://github.com/mikenguyen13/research-methods-mcp"
+references:
+  - type: report
+    title: "Inducing Sustained Creativity and Diversity in Large Language Models"
+    authors:
+      - family-names: Luo
+        given-names: Queenie
+        orcid: "https://orcid.org/0009-0004-1854-7968"
+      - family-names: King
+        given-names: Gary
+        orcid: "https://orcid.org/0000-0002-5327-7631"
+      - family-names: Puett
+        given-names: Michael
+        orcid: "https://orcid.org/0009-0002-2865-0112"
+      - family-names: Smith
+        given-names: Michael D.
+        orcid: "https://orcid.org/0009-0007-4200-7672"
+    year: 2026
+    institution:
+      name: Harvard University
+    url: "https://gking.harvard.edu/quest/"
+    notes: "Working paper. The explore_alternatives prompt adapts its Recoding-Decoding method."
 keywords:
   - model context protocol
   - research methods
