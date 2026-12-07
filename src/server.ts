@@ -4,6 +4,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 import pkg from '../package.json' with { type: 'json' };
 import { formatWork, STYLES } from './cite.ts';
+import { DEFAULT_IDEAS, drawCues, exploreAlternativesText, ideaCount, MAX_IDEAS, MIN_IDEAS } from './creativity.ts';
 import { LANGUAGES, type Library } from './library.ts';
 import type { Work } from './types.ts';
 
@@ -27,7 +28,9 @@ const INSTRUCTIONS = `Research Methods Library: searchable sections, runnable R 
 
 The library is relevant whenever a user asks how to analyze data or answer a research question: which statistical test, model, or study design fits their data; how to estimate a causal or treatment effect; how to check assumptions or robustness; how to plan an experiment or compute sample size; how to write analysis code in R or Python; or how to cite a method.
 
-For a study-design question, start with choose_method. To read the material, use search and then fetch. For runnable code, use get_code. For a reference list, use cite with the ids of the sections you used. Every result includes the section URL and the citation of the work it comes from.`;
+For a study-design question, start with choose_method. To read the material, use search and then fetch. For runnable code, use get_code. For a reference list, use cite with the ids of the sections you used. Every result includes the section URL and the citation of the work it comes from.
+
+For an open-ended search at the start of a project (research topics, study designs, cases, survey questions, robustness checks), the explore_alternatives prompt asks for ideas away from the conventional answer, using random cues from Recoding-Decoding (Luo, King, Puett, and Smith 2026, https://gking.harvard.edu/quest/), and then grounds each idea in choose_method.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -291,6 +294,20 @@ export function createServer(lib: Library): McpServer {
       `Explain ${method} for an applied researcher: the estimand, the identifying assumptions, how to diagnose violations, common mistakes, and a minimal worked example in ${language || 'R or Python'}.\n\n` +
       'Ground the explanation in the research methods library (search, fetch, get_code) and end with a reference list from the cite tool.',
     ),
+  );
+
+  server.registerPrompt(
+    'explore_alternatives',
+    {
+      title: 'Explore alternatives',
+      description: 'Brainstorm diverse, unconventional research ideas with random cues from Recoding-Decoding (Luo, King, Puett, and Smith 2026), then ground each in a design.',
+      argsSchema: z.object({
+        topic: z.string().describe('The topic, question, or dataset to explore.'),
+        looking_for: z.string().optional().describe('What to brainstorm: research questions, study designs, cases, survey questions, robustness checks, and so on.'),
+        count: z.string().optional().describe(`How many ideas, ${MIN_IDEAS} to ${MAX_IDEAS} (default ${DEFAULT_IDEAS}).`),
+      }),
+    },
+    ({ topic, looking_for, count }) => userPrompt(exploreAlternativesText(topic, looking_for, drawCues(ideaCount(count)))),
   );
 
   // --- resources ------------------------------------------------------------

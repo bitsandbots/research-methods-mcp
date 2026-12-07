@@ -11,7 +11,7 @@ const TTL_SECONDS = 400 * 86_400;
 
 // Names outside these sets are counted as "other" so arbitrary input cannot add fields.
 const TOOLS = new Set(['choose_method', 'search', 'fetch', 'get_code', 'cite', 'list_sources']);
-const PROMPTS = new Set(['plan_analysis', 'write_methods_section', 'explain_method']);
+const PROMPTS = new Set(['plan_analysis', 'write_methods_section', 'explain_method', 'explore_alternatives']);
 
 /**
  * Labels allowed in `?src=` on the /mcp URL, one per place the URL is published, so the

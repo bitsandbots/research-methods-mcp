@@ -14,7 +14,7 @@ A Model Context Protocol server that grounds AI assistants in methodological tex
 
 The Research Methods Library is a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. Given a research question, it recommends candidate designs, states their identifying assumptions, returns runnable R and Python code, and supplies a formatted citation for every source consulted. Its index contains approximately 19,000 sections from 9 books, 2 R packages, and the author's research articles (listed under [Sources](#sources)) covering causal inference, econometrics, experimental design, meta-analysis, marketing research, credit scoring, machine learning, and artificial intelligence.
 
-The server works with Claude, ChatGPT, Amazon Bedrock AgentCore, Cursor, Visual Studio Code, and any other MCP-compatible client. Access is free and requires no account or API key.
+The server works with Claude, ChatGPT, Gemini, Mistral Le Chat, Perplexity, Microsoft Copilot Studio, GitHub Copilot, Cursor, Windsurf, Zed, Claude Code, Gemini CLI, OpenAI Codex, Amazon Bedrock AgentCore, and any other client that can add a remote MCP server. Access is free and requires no account or API key.
 
 ## Installation
 
@@ -26,22 +26,21 @@ The server works with Claude, ChatGPT, Amazon Bedrock AgentCore, Cursor, Visual 
 
 | Client | Configuration |
 | --- | --- |
-| Claude (web, desktop, and mobile) | Settings → Connectors → **Add custom connector**; enter the endpoint |
+| Claude (web, desktop, and mobile) | Settings → Connectors → Add custom connector; paste the endpoint. |
+| ChatGPT (web; Plus, Pro, Business, Enterprise, and Edu) | Settings → Apps (or Connectors) → Advanced: turn on developer mode, then create a connector of type MCP server with the endpoint and no authentication. In a chat, turn it on from the + menu. |
+| Gemini (gemini.google.com) | Settings → Connectors → Custom (on the web, where your account offers custom connectors); paste the endpoint. |
+| Mistral Le Chat | Connectors → Add connector → Custom MCP connector; enter a name and the endpoint, with no authentication. |
+| Perplexity (Pro, Max, and Enterprise) | Settings → Connectors → Custom connector → Remote; enter a name and the endpoint, with no authentication. |
+| Microsoft Copilot Studio | In an agent: Tools → Add a tool → New tool → Model Context Protocol; enter the endpoint, with no authentication. |
+| GitHub Copilot in Visual Studio Code | Use the Install in VS Code button, or run MCP: Add Server from the command palette and choose HTTP. |
+| Cursor | Use the Add to Cursor button. |
 | Claude Code | `claude mcp add --transport http research-methods https://research-methods-mcp.vercel.app/mcp` |
-| ChatGPT | Settings → enable developer mode → add a custom connector of type MCP server with the endpoint and no authentication |
+| Gemini CLI | `gemini mcp add --transport http research-methods https://research-methods-mcp.vercel.app/mcp` |
+| OpenAI Codex (CLI and IDE extension) | `codex mcp add research-methods --url https://research-methods-mcp.vercel.app/mcp` |
+| Windsurf | Add to `~/.codeium/windsurf/mcp_config.json` (Windsurf uses `serverUrl`), then refresh the MCP list: `{ "mcpServers": { "research-methods": { "serverUrl": "https://research-methods-mcp.vercel.app/mcp" } } }` |
+| Zed | Add to `settings.json`: `{ "context_servers": { "research-methods": { "url": "https://research-methods-mcp.vercel.app/mcp" } } }` |
 | Amazon Bedrock AgentCore | Add the endpoint as an MCP server target of an AgentCore Gateway, with no outbound authorization: `agentcore add gateway-target --name research-methods --type mcp-server --endpoint https://research-methods-mcp.vercel.app/mcp --gateway <gateway>`, then `agentcore deploy` |
-| Cursor, Visual Studio Code | Use the buttons above |
-| Windsurf, Cline, Zed, and other clients | Add the following JSON to the client's MCP configuration |
-
-```json
-{
-  "mcpServers": {
-    "research-methods": {
-      "url": "https://research-methods-mcp.vercel.app/mcp"
-    }
-  }
-}
-```
+| Cline, JetBrains AI Assistant, LM Studio, and most other MCP clients | Add the following to the client's MCP configuration: `{ "mcpServers": { "research-methods": { "url": "https://research-methods-mcp.vercel.app/mcp" } } }` |
 <!-- install:end -->
 
 ## Example queries
@@ -71,9 +70,17 @@ Each response links to the specific section consulted and carries the citation o
 | `cite` | References in APA, Chicago, MLA, Harvard, BibTeX, or RIS for the sections consulted, deduplicated by work. |
 | `list_sources` | The works in the library (textbooks, R packages, and research articles), with topics, languages, licenses, and links. |
 
-Prompts (slash commands in clients that support them): `plan_analysis`, `write_methods_section`, `explain_method`. Resources: the library catalog and a table of contents for each work.
+Prompts (slash commands in clients that support them): `plan_analysis`, `write_methods_section`, `explain_method`, `explore_alternatives` (see [Exploring alternatives](#exploring-alternatives)). Resources: the library catalog and a table of contents for each work.
 
 All tools are read-only. The server makes no calls to language models and stores no information about its users, only anonymous daily totals of tool calls and client applications; see the [privacy policy](https://research-methods-mcp.vercel.app/privacy).
+
+## Exploring alternatives
+
+Asked for research ideas, a language model tends to return the conventional answer, repeats itself when asked for more, and gives the same suggestions to everyone who asks a similar question. Luo, King, Puett, and Smith (2026) show that Recoding-Decoding, which inserts a random priming phrase ("**Related to FOOD:**") and a random diverting word stem ("Pas") as the model writes, yields two to three times more sustained diversity and creativity than standard decoding.
+
+The `explore_alternatives` prompt adapts this method to any MCP client. For each idea it requests, the server draws a random priming noun and diverting stem. The assistant writes one idea per cue, then calls `choose_method` to name a design, its identifying assumption, and a package for each idea that implies an empirical study, and ends with references. Each request draws new cues. Because the cues are given once per idea rather than inserted sentence by sentence in a completion loop, the prompt approximates the algorithm rather than implementing it.
+
+The authors distribute two Claude Code skills built on the method: [/quest](https://gking.harvard.edu/quest/), which runs the full algorithm for open-ended searches such as research topics, cases, and survey questions, and [/rethink](https://gking.harvard.edu/rethink/) (King and Luo 2026), which generates and scores alternatives to a draft paper, plan, or design. Both are installed from their pages under the authors' noncommercial licenses and are not part of this server.
 
 ## Sources
 
@@ -139,7 +146,11 @@ To add a book, add an entry, with its `deploy` rule, to [`sources.yml`](sources.
 
 ## Citation
 
-Users are asked to cite the works they draw on; the `cite` tool formats the references. To cite the server itself, see [`CITATION.cff`](CITATION.cff).
+Users are asked to cite the works they draw on; the `cite` tool formats the references. To cite the server itself, see [`CITATION.cff`](CITATION.cff). Ideas generated with `explore_alternatives` should cite the method it adapts:
+
+Luo, Q., King, G., Puett, M., & Smith, M. D. (2026). *Inducing sustained creativity and diversity in large language models* [Working paper]. Harvard University. https://gking.harvard.edu/quest/
+
+Work revised with /rethink should also cite King, G., & Luo, Q. (2026). *ReThink: Making your work more creative* [Computer software]. Harvard University. https://gking.harvard.edu/rethink/
 
 ## License
 

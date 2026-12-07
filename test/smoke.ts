@@ -165,9 +165,20 @@ check((ls.structuredContent?.sources ?? []).length === lib.index.sources.length,
 
 // prompts and resources
 const { prompts } = await client.listPrompts();
-check(prompts.length === 3, 'three prompts');
+check(prompts.length === 4, 'four prompts');
 const pr = await client.getPrompt({ name: 'plan_analysis', arguments: { question: 'Does remote work raise productivity?' } });
 check(JSON.stringify(pr.messages).includes('choose_method'), 'plan_analysis prompt');
+const explore = async (args: Record<string, string>) => {
+  const res = await client.getPrompt({ name: 'explore_alternatives', arguments: args });
+  return (res.messages[0].content as { text: string }).text;
+};
+const ex1 = await explore({ topic: 'minimum wage and teen employment' });
+const ex2 = await explore({ topic: 'minimum wage and teen employment' });
+const cueLines = (t: string) => t.split('\n').filter((l) => /^\d+\. \*\*Related to [A-Z]+:\*\* [A-Z][a-z]{2}$/.test(l));
+check(cueLines(ex1).length === 10, `explore_alternatives draws ten cues by default: ${cueLines(ex1).length}`);
+check(cueLines(ex1).join() !== cueLines(ex2).join(), 'explore_alternatives draws new cues on each request');
+check(ex1.includes('choose_method') && ex1.includes('https://gking.harvard.edu/quest/') && ex1.includes('Luo, Q., King, G.'), 'explore_alternatives grounds ideas and cites Luo, King, Puett, and Smith');
+check(cueLines(await explore({ topic: 'x', count: '50' })).length === 20 && cueLines(await explore({ topic: 'x', count: '1' })).length === 3, 'explore_alternatives clamps the idea count');
 const { resources } = await client.listResources();
 check(resources.length === lib.index.sources.length + 1, 'resources');
 const toc = await client.readResource({ uri: 'rml://sources/causalverse' });
@@ -209,6 +220,11 @@ for (const p of ['/icon.png', '/icon-192.png', '/apple-touch-icon.png', '/favico
   check(manifest.name === 'Research Methods Library' && manifest.icons.length === 3, 'web manifest lists the icons');
   const landing = await (await fetch(`${base}/`)).text();
   check(['og:image', 'twitter:card', 'rel="icon"', 'rel="manifest"', 'rel="canonical"'].every((t) => landing.includes(t)), 'landing page has icon, manifest, canonical, and link-preview tags');
+  check(['Claude Code', 'ChatGPT', 'Gemini CLI', 'Mistral Le Chat', 'Windsurf', 'serverUrl', 'context_servers'].every((t) => landing.includes(t)), 'landing page covers the major assistants');
+  const tagged = await (await fetch(`${base}/?src=book-data-analysis`)).text();
+  check(tagged.includes(`${base}/mcp?src=book-data-analysis`) && tagged.includes(`gemini mcp add --transport http research-methods &#34;${base}/mcp?src=book-data-analysis&#34;`), 'landing page carries an allowed ?src= label into the setup steps');
+  const untagged = await (await fetch(`${base}/?src=%3Cscript%3E`)).text();
+  check(!untagged.includes('<script>') && !untagged.includes('mcp?src='), 'landing page ignores an unknown ?src= label');
 }
 
 // --- usage counts and analytics ------------------------------------------------
