@@ -109,6 +109,16 @@ methods:
     sections: [data_analysis:sec-event-studies, causalverse:articles/h_event_study]
     packages: { r: [estudy2, causalverse], python: [statsmodels] }
 
+  - id: over_underreaction
+    name: Tests of overreaction and underreaction to news
+    family: Quasi-experimental
+    use_when: The question is whether investors, analysts, or prices respond too much or too little to news, earnings, or media narratives.
+    assumptions: [The sign of the initial response is known, A stated rational benchmark, "A risk premium is ruled out, preferably with forecast errors"]
+    avoid_when: Only return predictability is available; it cannot separate biased beliefs from a risk premium.
+    keywords: [overreaction, underreaction, overreact, underreact, return drift, post-earnings announcement drift, return reversal, momentum, forecast errors, forecast revisions, narrative, news coverage, disaster premium]
+    sections: [tidy_finance_vn:66_reaction_tests, tidy_finance_vn:66_reaction_tests#sec-reaction-definitions, tidy_finance_vn:66_reaction_tests#sec-reaction-simulation, tidy_finance_vn:66_reaction_tests#sec-reaction-claims, tidy_finance_vn:66_reaction_tests#sec-reaction-referees]
+    packages: { r: [sandwich], python: [statsmodels] }
+
   # --- Discontinuities and time --------------------------------------------
   - id: rd
     name: Regression discontinuity (sharp and fuzzy)
