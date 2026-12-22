@@ -37,7 +37,7 @@ async function get(url: string, init: RequestInit = { redirect: 'follow' }): Pro
   for (let attempt = 0; attempt < attempts; attempt++) {
     const backoff = 2000 * 2 ** attempt;
     try {
-      const res = await fetch(url, { ...init, headers: UA });
+      const res = await fetch(url, { ...init, headers: { ...UA, ...(init.headers as Record<string, string> | undefined) } });
       if (!transient(res.status) || attempt === attempts - 1) return res;
       await res.body?.cancel();
       const after = Number(res.headers.get('retry-after'));
@@ -127,9 +127,20 @@ if (!only.length) {
   }
   for (const r of index.records) if (r.url.startsWith('https://doi.org/')) dois.add(r.url.slice('https://doi.org/'.length));
 }
+// orcid.org profile pages sit behind a bot challenge that answers 403 to CI runners,
+// though the record is fine. Check an ORCID iD through the public API instead, the
+// endpoint ORCID serves to machines.
+const orcid = /^https:\/\/orcid\.org\/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])\/?$/;
 await pool([...urls], async (url) => {
   meta.pages++;
   try {
+    const id = url.match(orcid)?.[1];
+    if (id) {
+      const res = await get(`https://pub.orcid.org/v3.0/${id}/person`, { headers: { accept: 'application/json' } });
+      if (!res.ok) meta.bad.push(`${res.status} ${url} (ORCID API)`);
+      await res.body?.cancel();
+      return;
+    }
     const res = await get(url);
     if (res.redirected && new URL(res.url).host !== new URL(url).host) meta.bad.push(`MOVED ${url} -> ${res.url}`);
     else if (!res.ok) meta.bad.push(`${res.status} ${url}`);
