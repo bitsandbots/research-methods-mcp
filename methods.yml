@@ -60,9 +60,9 @@ methods:
     use_when: Units adopt the treatment at different times (rollouts across states, stores, or users) and effects may change with exposure time.
     assumptions: [Parallel trends for each cohort, No anticipation, A never-treated or not-yet-treated comparison group]
     avoid_when: A conventional two-way fixed-effects coefficient is to be interpreted as the average effect; under heterogeneous effects it can take the wrong sign.
-    keywords: [staggered, staggered adoption, rollout, varying treatment timing, callaway sant'anna, sun abraham, de chaisemartin, borusyak, imputation estimator, event study, dynamic effects, goodman-bacon]
+    keywords: [staggered, staggered adoption, rollout, varying treatment timing, callaway sant'anna, sun abraham, de chaisemartin, borusyak, imputation estimator, event study, dynamic effects, goodman-bacon, continuous treatment, dose]
     sections: [data_analysis:sec-difference-in-differences#sec-modern-estimators-for-staggered-adoption, data_analysis:sec-difference-in-differences#sec-group-time-average-treatment-effects-callaway2021difference, causalverse:articles/c_did]
-    packages: { r: [did, fixest, didimputation, did2s, staggered, DIDmultiplegtDYN, HonestDiD], python: [csdid, pyfixest, differences] }
+    packages: { r: [did, fixest, didimputation, did2s, staggered, DIDmultiplegtDYN, contdid, HonestDiD], python: [csdid, pyfixest, differences] }
 
   - id: sdid
     name: Synthetic difference-in-differences
@@ -217,9 +217,9 @@ methods:
     family: Causal machine learning
     use_when: Confounding involves many controls or nonlinear relationships, and valid inference on a treatment effect is required while machine learning estimates the nuisance functions.
     assumptions: [Conditional independence given the controls, Overlap, Cross-fitting]
-    keywords: [double machine learning, dml, debiased machine learning, cross-fitting, high-dimensional controls, partially linear model, chernozhukov]
+    keywords: [double machine learning, dml, debiased machine learning, cross-fitting, high-dimensional controls, partially linear model, chernozhukov, panel fixed effects with many controls]
     sections: [data_analysis:sec-ml-causal#sec-double-ml, data_analysis:sec-mediation#double-machine-learning-for-mediation, credit_score:chapters/28-causal-credit]
-    packages: { r: [DoubleML, hdm], python: [doubleml, econml] }
+    packages: { r: [DoubleML, hdm, xtdml], python: [doubleml, econml] }
 
   - id: hte
     name: Heterogeneous treatment effects and causal forests
