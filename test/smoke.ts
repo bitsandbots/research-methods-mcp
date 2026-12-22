@@ -120,6 +120,8 @@ const expect: [string, string][] = [
   ['Most studies in my review report several outcomes each, so the effect sizes are correlated', 'meta_dependent'],
   ['Only significant studies seem to get published; is my pooled estimate inflated?', 'publication_bias'],
   ['Rank five drugs when each trial compared only two of them', 'network_meta'],
+  ['Do investors underreact to economic narratives in the news?', 'over_underreaction'],
+  ['Stock price reaction to merger announcements', 'event_study_finance'],
 ];
 for (const [q, id] of expect) {
   const r = await call('choose_method', { question: q });
