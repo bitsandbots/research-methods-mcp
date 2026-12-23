@@ -74,16 +74,13 @@ sources:
     # canonical host since data_analysis b0ec9a9; the Posit Connect copy is a duplicate.
     site: https://mikenguyen13.github.io/data_analysis/
     github: https://github.com/mikenguyen13/data_analysis
-    # Published by hand: gh-pages holds a render of lit-review/2026-08-12 at 1b617e6e5
-    # (2026-10-24; its timing-IV section is live, c09b96cbc's measurement-error section
-    # is not), patched in place by df592f0b7 (E3 box), 61b833757 (the regsensitivity
-    # sections of #9), and 2e8fafc23 (links to the Meta-Analysis book). Branch
-    # published/2026-11-24 at 13b5ff000 is 1b617e6e5 plus that text, i.e. the source
-    # of what is live. Its commits do not name the source, so the source is pinned.
+    # Published by hand: gh-pages 7c906826f (2026-12-22) is a full render of main at
+    # 1c3f61b5f, as its commit message says. The message gives the short hash only, so
+    # the source is pinned. Update both values after each publish.
     deploy:
       branch: gh-pages
-      source: "13b5ff0004c10bedf2771da6f59706f55cc282b5"
-      tip: "2e8fafc237d02b5f4af68798a33e93a4574e1142"
+      source: "1c3f61b5f88e0dd76af5d7ad7d7d2b2999f24b4a"
+      tip: "7c906826fc3aee615254ee6c9016578637c375c0"
     text_access: full
     license: { text: CC-BY-NC-SA-4.0, code: CC-BY-NC-SA-4.0 }
     exclude:
